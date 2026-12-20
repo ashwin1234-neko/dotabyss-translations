@@ -5,43 +5,68 @@ using Il2CppTMPro;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(NovelTextSizeAndroid.Core), "NovelTextSize", "1.3.1", "dotabyss-en")]
+[assembly: MelonInfo(typeof(NovelTextSizeAndroid.Core), "NovelTextSize", "1.3.3", "dotabyss-en")]
 [assembly: MelonGame("EXNOA LLC.", "ドットアビスX for Android")]
+[assembly: HarmonyDontPatchAll]
 
 namespace NovelTextSizeAndroid;
 
 public class Core : MelonMod
 {
     internal static MelonLogger.Instance Logger;
-    internal static MelonPreferences_Entry<bool> Enabled;
-    internal static MelonPreferences_Entry<float> FontSize;
-    internal static MelonPreferences_Entry<float> KerningPx;
-    internal static MelonPreferences_Entry<float> SpaceWidthPx;
-    internal static MelonPreferences_Entry<float> MinCharWidthPx;
-    internal static MelonPreferences_Entry<float> MaxLineWidthPx;
-    internal static MelonPreferences_Entry<float> LineHeightPx;
-    internal static MelonPreferences_Entry<float> StartXPx;
-    internal static MelonPreferences_Entry<float> TopYPx;
+    internal static bool Enabled = true;
+    internal static float FontSize = 32f;
+    internal static float KerningPx = 2.5f;
+    internal static float SpaceWidthPx = 13f;
+    internal static float MinCharWidthPx = 10f;
+    internal static float MaxLineWidthPx = 1350f;
+    internal static float LineHeightPx = 42f;
+    internal static float StartXPx = -694f;
+    internal static float TopYPx = 42f;
 
     private static bool _loggedDiag;
 
     public override void OnInitializeMelon()
     {
         Logger = LoggerInstance;
-        var cat = MelonPreferences.CreateCategory("NovelTextSize");
-        Enabled = cat.CreateEntry("Enabled", true, "Enable proportional English layout for novel dialogue");
-        FontSize = cat.CreateEntry("FontSize", 32f, "Font size for spawned dialogue letters (0 = leave at game default 36)");
-        KerningPx = cat.CreateEntry("KerningPx", 2.5f, "Extra horizontal gap between consecutive letters (pixels)");
-        SpaceWidthPx = cat.CreateEntry("SpaceWidthPx", 13f, "Width of a space character (pixels)");
-        MinCharWidthPx = cat.CreateEntry("MinCharWidthPx", 10f, "Minimum advance width for narrow punctuation/letters");
-        MaxLineWidthPx = cat.CreateEntry("MaxLineWidthPx", 1350f, "Word-wrap width in pixels");
-        LineHeightPx = cat.CreateEntry("LineHeightPx", 42f, "Vertical step between wrapped lines (pixels)");
-        StartXPx = cat.CreateEntry("StartXPx", -694f, "Fixed left X origin inside MessageArea");
-        TopYPx = cat.CreateEntry("TopYPx", 42f, "Fixed top Y origin inside MessageArea");
+        var h = new HarmonyLib.Harmony("local.noveltextsize.android");
+        int ok = 0, fail = 0;
 
-        var harmony = new HarmonyLib.Harmony("local.noveltextsize.android");
-        harmony.PatchAll(typeof(NovelLayoutPatch));
-        Logger.Msg($"NovelTextSize 1.3.1 (Android) loaded (FontSize={FontSize.Value}, MaxLineWidth={MaxLineWidthPx.Value}, LineHeight={LineHeightPx.Value}, Origin=({StartXPx.Value},{TopYPx.Value}))");
+        void Patch(string name, System.Reflection.MethodBase target, string postfix)
+        {
+            if (target == null) { fail++; Logger.Warning($"[NovelTextSize] missing target: {name}"); return; }
+            try { h.Patch(target, postfix: new HarmonyMethod(typeof(Core), postfix)); ok++; }
+            catch (Exception ex) { fail++; Logger.Warning($"[NovelTextSize] patch failed [{name}]: {ex.Message}"); }
+        }
+
+        Patch("TMPUGUI.OnEnable", AccessTools.Method(typeof(TextMeshProUGUI), "OnEnable"), nameof(PostTmpEnable));
+        Patch("TMP.set_text", AccessTools.PropertySetter(typeof(TMP_Text), "text"), nameof(PostTmpText));
+        Patch("TMP.SetText_str", AccessTools.Method(typeof(TMP_Text), "SetText", new[] { typeof(string) }), nameof(PostTmpText));
+
+        Logger.Msg($"NovelTextSize 1.3.3 (Android) loaded: {ok} ok, {fail} failed (FontSize={FontSize}, MaxLineWidth={MaxLineWidthPx}, LineHeight={LineHeightPx}, Origin=({StartXPx},{TopYPx}))");
+    }
+
+    public static void PostTmpEnable(TextMeshProUGUI __instance) => Handle(__instance);
+    public static void PostTmpText(TMP_Text __instance) => Handle(__instance);
+
+    private static void Handle(TMP_Text tmp)
+    {
+        try
+        {
+            if (!Enabled || tmp == null) return;
+            var go = tmp.gameObject;
+            if (go == null) return;
+            var n = go.name;
+            if (n == null || n.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) return;
+            if (n.IndexOf("Sample_M_Text", StringComparison.OrdinalIgnoreCase) >= 0) return;
+            var area = FindMessageArea(tmp.transform);
+            if (area != null)
+                PackContainer(area);
+        }
+        catch (Exception ex)
+        {
+            Logger?.Warning($"[NovelTextSize] Handle failed: {ex.Message}");
+        }
     }
 
     internal static Transform FindMessageArea(Transform tr)
@@ -59,7 +84,7 @@ public class Core : MelonMod
 
     internal static void PackContainer(Transform messageArea)
     {
-        if (!Enabled.Value || messageArea == null) return;
+        if (!Enabled || messageArea == null) return;
         try
         {
             var all = messageArea.GetComponentsInChildren<TMP_Text>(false);
@@ -80,18 +105,18 @@ public class Core : MelonMod
                 var txt = t.text;
                 if (string.IsNullOrEmpty(txt) || txt.Length > 2) continue;
 
-                if (FontSize.Value > 0f)
+                if (FontSize > 0f)
                 {
                     t.enableAutoSizing = false;
-                    t.fontSize = FontSize.Value;
+                    t.fontSize = FontSize;
                 }
                 t.horizontalAlignment = HorizontalAlignmentOptions.Left;
 
                 float adv;
                 if (txt == " " || txt == "\u3000")
-                    adv = SpaceWidthPx.Value;
+                    adv = SpaceWidthPx;
                 else
-                    adv = Math.Max(MinCharWidthPx.Value, t.preferredWidth) + KerningPx.Value;
+                    adv = Math.Max(MinCharWidthPx, t.preferredWidth) + KerningPx;
 
                 var p = rt.anchoredPosition;
                 var par = t.transform.parent;
@@ -114,17 +139,17 @@ public class Core : MelonMod
 
             letters.Sort((a, b) => a.idx.CompareTo(b.idx));
 
-            float startX = StartXPx.Value;
-            float topY = TopYPx.Value;
+            float startX = StartXPx;
+            float topY = TopYPx;
 
             if (!_loggedDiag && letters.Count >= 20)
             {
                 _loggedDiag = true;
-                Logger?.Msg($"DIAG parent={letters[0].pname} parents={byParent.Count} n={letters.Count} origin=({startX:F0},{topY:F0})");
+                Logger?.Msg($"[NovelTextSize] DIAG parent={letters[0].pname} parents={byParent.Count} n={letters.Count} origin=({startX:F0},{topY:F0})");
             }
 
-            float maxW = MaxLineWidthPx.Value > 0f ? MaxLineWidthPx.Value : 1350f;
-            float lineH = LineHeightPx.Value > 0f ? LineHeightPx.Value : 42f;
+            float maxW = MaxLineWidthPx > 0f ? MaxLineWidthPx : 1350f;
+            float lineH = LineHeightPx > 0f ? LineHeightPx : 42f;
             float curX = startX;
             int row = 0;
 
@@ -154,28 +179,7 @@ public class Core : MelonMod
         }
         catch (Exception ex)
         {
-            Logger?.Warning($"PackContainer failed: {ex.Message}");
+            Logger?.Warning($"[NovelTextSize] PackContainer failed: {ex.Message}");
         }
-    }
-}
-
-[HarmonyPatch]
-internal static class NovelLayoutPatch
-{
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(TextMeshProUGUI), nameof(TextMeshProUGUI.OnEnable))]
-    private static void PostTmpEnable(TextMeshProUGUI __instance)
-    {
-        try
-        {
-            if (!Core.Enabled.Value || __instance == null) return;
-            var n = __instance.gameObject?.name;
-            if (n == null || n.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) return;
-            if (n.IndexOf("Sample_M_Text", StringComparison.OrdinalIgnoreCase) >= 0) return;
-            var area = Core.FindMessageArea(__instance.transform);
-            if (area != null)
-                Core.PackContainer(area);
-        }
-        catch { }
     }
 }
