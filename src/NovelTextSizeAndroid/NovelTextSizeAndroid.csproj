@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>NovelTextSize</AssemblyName>
+    <RootNamespace>NovelTextSizeAndroid</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS8632;CS0436;CS0618;CS8981</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <GameTreeIn>$(GameTree)</GameTreeIn>
+    <GameTreeAbs Condition="'$(GameTreeIn)'==''">$(MSBuildThisFileDirectory)..\..\..\dl-1150.out</GameTreeAbs>
+    <GameTreeAbs Condition="'$(GameTreeIn)'!='' AND $([System.IO.Path]::IsPathRooted('$(GameTreeIn)'))">$(GameTreeIn)</GameTreeAbs>
+    <LoaderDir>$(GameTreeAbs)\assets\LemonLoader\runtime\loader\net6</LoaderDir>
+    <InteropDir>$(GameTreeAbs)\assets\LemonLoader\runtime\interop</InteropDir>
+  </PropertyGroup>
+
+  <Target Name="CheckGameTree" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(InteropDir)\Unity.TextMeshPro.dll')"
+           Text="Android interop not found at $(InteropDir). Pass -p:GameTree=&lt;apktool-decoded-apk&gt; when building." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="MelonLoader"><HintPath>$(LoaderDir)\MelonLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(LoaderDir)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(LoaderDir)\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(InteropDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(InteropDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(InteropDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(InteropDir)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,7 @@
+# Generated artifacts & caches
+__pycache__/
+*.pyc
+dist_pc/
+tm/delta_queue.jsonl
+src/*/bin/
+src/*/obj/
