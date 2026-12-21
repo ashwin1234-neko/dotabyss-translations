@@ -138650,7 +138650,7 @@
     "tier": "ui_paths"
   },
   "浸食率": {
-    "en": "Erosion Rate",
+    "en": "Erosion %",
     "issues": [],
     "status": "mt",
     "tier": "ui_paths"
@@ -138674,7 +138674,7 @@
     "tier": "ui_global"
   },
   "浸食率20減少": {
-    "en": "Erosion Rate -20",
+    "en": "Erosion % -20",
     "issues": [],
     "status": "subagent_flash",
     "tier": "ui_global"
@@ -138698,25 +138698,25 @@
     "tier": "ui_global"
   },
   "浸食率80増加": {
-    "en": "Erosion Rate +80",
+    "en": "Erosion % +80",
     "issues": [],
     "status": "subagent_flash",
     "tier": "ui_global"
   },
   "浸食率が100%に達するとゲームオーバーになります。": {
-    "en": "Erosion rate at 100% ends game.",
+    "en": "Erosion % at 100% ends game.",
     "issues": [],
     "status": "mt",
     "tier": "ui_paths"
   },
   "浸食率が100％に達するとゲームオーバーになります。": {
-    "en": "Erosion rate at 100% ends game.",
+    "en": "Erosion % at 100% ends game.",
     "issues": [],
     "status": "mt",
     "tier": "ui_paths"
   },
   "浸食率が80%以上です。": {
-    "en": "Erosion rate over 80%.",
+    "en": "Erosion % over 80%.",
     "issues": [],
     "status": "mt",
     "tier": "ui_paths"

@@ -17039,7 +17039,7 @@
   "獲得アイテム": "Gained Item"
  },
  "Popup_Comfirm_ExploreContinue_New/Box/Contents/ContentsMiddle/Gauge_Abyss/Gauge/Text": {
-  "浸食率": "Erosion Rate"
+  "浸食率": "Erosion %"
  },
  "Popup_Comfirm_ExploreContinue_New/Box/Contents/ContentsMiddle/Popup_ButtonSet2/Button_Break/RootUI/Parts/Text": {
   "中断する": "Interrupt"
@@ -17200,7 +17200,7 @@
   "進行すると浸食率が100％超えますが\n進行しますか？": "Progress will exceed 100%\nProceed?"
  },
  "Popup_ConfirmNetherCaution/Box/Contents/TextWarning/TextWarning": {
-  "浸食率が100％に達するとゲームオーバーになります。": "Erosion rate at 100% ends game."
+  "浸食率が100％に達するとゲームオーバーになります。": "Erosion % at 100% ends game."
  },
  "Popup_ConfirmNetherCaution/Box/TextTitle": {
   "警告": "Warning"
@@ -18800,10 +18800,10 @@
   "今日はもう表示しない": "Don't show today"
  },
  "Popup_HintBoxNetherGauge/Box/Contents/ContentsMiddle/TextMain": {
-  "浸食率が80%以上です。": "Erosion rate over 80%."
+  "浸食率が80%以上です。": "Erosion % over 80%."
  },
  "Popup_HintBoxNetherGauge/Box/Contents/ContentsMiddle/TextWarning/TextWarning": {
-  "浸食率が100%に達するとゲームオーバーになります。": "Erosion rate at 100% ends game."
+  "浸食率が100%に達するとゲームオーバーになります。": "Erosion % at 100% ends game."
  },
  "Popup_HintBoxNetherGauge/Box/Parent/Frame/Back/Next/Text": {
   "確認して次へ": "Confirm Next"
@@ -24049,7 +24049,7 @@
   "獲得アイテム": "Gained Item"
  },
  "R/Gauge_Abyss/Gauge/Text": {
-  "浸食率": "Erosion Rate"
+  "浸食率": "Erosion %"
  },
  "R/UnitList/Head/Layout/Bonus/Text": {
   "ボーナス発生中": "Bonus Active"
@@ -41301,18 +41301,18 @@
   "浸食ナゾの袋ランク5(銃)": "Erosion Mystery Bag Rank 5 (Gun)",
   "浸食ナゾの袋ランク5(魔導書)": "Erosion Mystery Bag Rank 5 (Grimoire)",
   "浸食値": "Erosion",
-  "浸食率": "Erosion Rate",
+  "浸食率": "Erosion %",
   "浸食率10増加": "Erosion +10",
   "浸食率10減少": "Erosion -10",
   "浸食率20増加": "Erosion +20",
-  "浸食率20減少": "Erosion Rate -20",
+  "浸食率20減少": "Erosion % -20",
   "浸食率30増加": "Erosion +30",
   "浸食率30減少": "Erosion -30",
   "浸食率40増加": "Erosion +40",
-  "浸食率80増加": "Erosion Rate +80",
-  "浸食率が100%に達するとゲームオーバーになります。": "Erosion rate at 100% ends game.",
-  "浸食率が100％に達するとゲームオーバーになります。": "Erosion rate at 100% ends game.",
-  "浸食率が80%以上です。": "Erosion rate over 80%.",
+  "浸食率80増加": "Erosion % +80",
+  "浸食率が100%に達するとゲームオーバーになります。": "Erosion % at 100% ends game.",
+  "浸食率が100％に達するとゲームオーバーになります。": "Erosion % at 100% ends game.",
+  "浸食率が80%以上です。": "Erosion % over 80%.",
   "浸食率が{0}増えました。": "Erosion increased by {0}.",
   "浸食率が{0}減少しました。": "Erosion decreased by {0}.",
   "浸食率が低いほど光・闇・無属性のキャラのスキルチャージ効率が上昇する(最大【20%】)": "Lower Erosion boosts Light/Dark/None Chars Skill Charge Rate (Max [20%])",
