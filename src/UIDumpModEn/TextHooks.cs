@@ -100,6 +100,8 @@ namespace UIDumpMod
                 if (ok && !string.IsNullOrEmpty(zh)) zh = FragmentTranslator.CleanTokens(zh);
                 if (ok) Write(tmp, legacy, zh, path, text);
                 else if (JapaneseText.NeedsTranslation(text)) ReportLeak(tag, path, text);
+                if (tmp != null && tag != "Sweep" && tag != "SweepLegacy")
+                    NovelLayout.TryPack(tmp);
             }
             catch { }
         }

@@ -25,7 +25,7 @@ def main():
     ap.add_argument("src_apk", type=pathlib.Path)
     ap.add_argument("out_apk", type=pathlib.Path)
     ap.add_argument("--translations", type=pathlib.Path, default=pathlib.Path("translations"))
-    ap.add_argument("--novel-dll", type=pathlib.Path, required=True)
+    ap.add_argument("--novel-dll", type=pathlib.Path, default=None, help="Optional standalone NovelTextSize.dll (omit when folded into UIDumpModEn)")
     ap.add_argument("--uidump-dll", type=pathlib.Path, required=True)
     ap.add_argument("--cdn", default="https://raw.githubusercontent.com/ashwin1234-neko/dotabyss-translations/refs/heads/main/translations")
     ap.add_argument("--prefer-local", action="store_true", default=True)
@@ -43,7 +43,7 @@ def main():
                 zout.write(args.uidump_dll, UIDUMP_PATH, compress_type=zipfile.ZIP_DEFLATED)
                 print("Replaced UIDumpMod.dll with EN build")
                 continue
-            if name == PAYLOAD_PATH:
+            if name == PAYLOAD_PATH and args.novel_dll is not None:
                 pj = json.loads(zin.read(info).decode("utf-8"))
                 df = pj.setdefault("deploymentFiles", [])
                 if not any(d.get("path") == "Mods/NovelTextSize/NovelTextSize.dll" for d in df):
@@ -68,8 +68,9 @@ def main():
             added += 1
         print(f"Added {added} EN translation JSON files")
 
-        zout.write(args.novel_dll, NOVEL_PATH, compress_type=zipfile.ZIP_DEFLATED)
-        print("Added NovelTextSize.dll")
+        if args.novel_dll is not None:
+            zout.write(args.novel_dll, NOVEL_PATH, compress_type=zipfile.ZIP_DEFLATED)
+            print("Added NovelTextSize.dll")
 
     print(f"Wrote unsigned APK: {args.out_apk} ({args.out_apk.stat().st_size / 1024 / 1024:.1f} MB)")
 
